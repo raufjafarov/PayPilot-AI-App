@@ -27,3 +27,28 @@ jobs:
       - run: node scripts/scan.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
+
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      PAYPILOT_TEST_MARKER: 'synthetic-ci-marker'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix frontend
+      - run: npm run typecheck --prefix frontend
+      - run: npm run mobile -- export --platform android --output-dir dist/android
+        if: success() || failure()
+      - run: npm run mobile -- export --platform ios --output-dir dist/ios
+        if: success() || failure()
+      - name: Check private marker in generated client bundles
+        if: success() || failure()
+        run: |
+          test -d frontend/dist/android && test -d frontend/dist/ios || exit 1
+          if grep -aRql 'synthetic-ci-marker' frontend/dist; then exit 1; fi

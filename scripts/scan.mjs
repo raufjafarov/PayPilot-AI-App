@@ -4,6 +4,7 @@ const git = (...args) =>
 const base = "ae42ea73484e6891d040e9da393cbacafbaab8a5";
 const secret =
   /-----BEGIN (?:\w+ )?PRIVATE KEY-----|(?:sb_secret_|sb_publishable_|gh[pousr]_|github_pat_|AIza|sk-[a-z]+-|gsk_|AKIA)[\w-]{14,}|eyJ[\w-]{16,}\.[\w-]+\.[\w-]+|https:\/\/[\w-]+\.supabase\.co\b|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@|(?:api[_-]?key|password|access_token)\s*[:=]\s*["'][^"']{12,}["']/i;
+const scanned = new Set();
 for (const ref of [
   "",
   ...git("rev-list", base + "..HEAD")
@@ -11,12 +12,12 @@ for (const ref of [
     .split("\n")
     .filter(Boolean),
 ]) {
-  const files = git(
-    ...(ref ? ["ls-tree", "-r", "--name-only", ref] : ["ls-files"]),
-  )
+  const files = git(...(ref ? ["ls-tree", "-r", ref] : ["ls-files", "--stage"]))
     .trim()
     .split("\n");
-  for (const f of files) {
+  for (const entry of files) {
+    const [meta, f] = entry.split("\t");
+    const sha = meta.split(" ")[ref ? 2 : 1];
     if (
       f !== ".env.example" &&
       /(^|\/)(\.env.*|\.mcp.*|.*credentials.*|PayPilot-(Context|Codex-Prompt).*|.*\.(pem|key|log|p12))$/i.test(
@@ -25,7 +26,9 @@ for (const ref of [
     )
       throw Error("PRIVATE_FILE " + f);
     if (/\.(png|pptx|jpg)$/i.test(f)) continue;
-    const data = git("show", ref + ":" + f);
+    if (scanned.has(sha) && f !== ".env.example") continue;
+    scanned.add(sha);
+    const data = git("cat-file", "blob", sha);
     if (
       secret.test(data) ||
       (f === ".env.example" &&
