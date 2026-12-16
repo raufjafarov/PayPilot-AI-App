@@ -277,3 +277,52 @@ test("currency codes, symbols and mixed currencies require clarification", () =>
   assert.equal(parse("Bravo 20AZN").currency, "AZN");
   assert.equal(parse("Bravo 20USD").currency, "USD");
 });
+
+test("attached foreign currencies and mixed units never open an AZN quote", () => {
+  for (const unit of [
+    "RUB",
+    "rub",
+    "TL",
+    "TRY",
+    "rub AZN",
+    "AZN USD",
+    "AZN €",
+  ]) {
+    const value = parse("Araz 20" + unit);
+    assert.equal(value.currency, "OTHER", unit);
+    assert.equal(value.needs_clarification, true, unit);
+  }
+  assert.equal(parse("Araz 20AZN").needs_clarification, false);
+});
+
+test("spaced and Unicode minus signs cannot turn into positive purchases", () => {
+  for (const value of ["- 20", "−20", "− 20", "- 0,50", "- iyirmi"]) {
+    assert.equal(parse("Bravo " + value + " manat").amount_minor, null, value);
+  }
+  assert.equal(parse("Bravo-da 20 manat").amount_minor, 2000);
+});
+
+test("bank exclusions survive natural phrasing and ambiguous ones require review", () => {
+  assert.equal(
+    parse("Siz Bravo 12 AZN üçün ABB seçərdiniz?").exclude_bank,
+    null,
+  );
+  assert.equal(parse("Bravo 12 AZN Unibanksız").exclude_bank, "Unibank");
+  for (const phrase of [
+    "ABB olmadan",
+    "ABB-siz",
+    "without ABB",
+    "excluding ABB",
+    "ABB-ni çıx",
+    "ABBni çıx",
+  ]) {
+    const v = parse("Bravo 12 AZN " + phrase);
+    assert.equal(v.exclude_bank, "ABB", phrase);
+    assert.equal(v.needs_clarification, false);
+  }
+  for (const phrase of ["Unibank və ABB olmadan", "without an unknown bank"]) {
+    const v = parse("Bravo 12 AZN " + phrase);
+    assert.equal(v.needs_clarification, true);
+    assert.equal(v.exclude_bank, null);
+  }
+});

@@ -78,6 +78,15 @@ try {
     await click("Assistant");
     await fill("Question", "Bravo 20 AZN ödə");
     await see("Payments are unavailable");
+    await fill("Question", "Bravo 20RUB");
+    await see("Only AZN is supported");
+    assert.equal(await page.getByText("Review in comparison").count(), 0);
+    await fill("Question", "Bravo 80 AZN pos ABB olmadan");
+    await see("Excluded · ABB");
+    await click("Review in comparison");
+    await see("ABB excluded");
+    assert.equal(await page.getByText("+1.10 ₼", { exact: false }).count(), 0);
+    await click("Assistant");
     await fill("Question", "Bravo 80 AZN pos");
     await click("Review in comparison");
     await see("+1.10 ₼");
@@ -100,6 +109,36 @@ try {
     await click("Əvəzləmə və ya silməni təsdiqlə");
     await click("Budget");
     await see("Remaining · 80.00 ₼");
+    const recorded = JSON.parse(data).entries[0].date;
+    const previous = new Date(recorded.slice(0, 7) + "-01T00:00:00Z");
+    previous.setUTCDate(0);
+    await fill("Date", previous.toISOString().slice(0, 10));
+    await fill("Amount ₼", "20");
+    await click("Save record");
+    await click("Reserve monthly");
+    await see("Remaining · 60.00 ₼");
+    await click("Link expense");
+    await click("Link " + recorded + " · 20.00 ₼");
+    await see("Remaining · 80.00 ₼");
+    await page.reload();
+    await see("My cards");
+    await click("Budget");
+    await see("Remaining · 80.00 ₼");
+    await click("Recorded · Unlink");
+    await see("Remaining · 60.00 ₼");
+    await click("Stop reserving");
+    await see("Remaining · 80.00 ₼");
+    assert.equal(
+      await page.getByRole("button", { name: "Remove", exact: true }).count(),
+      2,
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+    console.log(width, "reserve, link, reload, unlink and stop OK");
     assert.deepEqual(errors, []);
     await context.close();
     console.log(width, colorScheme, "OK");

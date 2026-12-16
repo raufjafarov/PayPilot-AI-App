@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Panel as P, Text as T, Field as F, Action as A } from "./platform";
 import { azn, money, day } from "../../shared/finance.ts";
-import { plan, groups, type Entry } from "../../shared/planning.ts";
+import { plan, groups, stopRepeat, type Entry } from "../../shared/planning.ts";
 import type { Props } from "./Pilot.tsx";
 export function Budget({ b, date, edit }: Props) {
   const en = b.en;
@@ -12,6 +12,7 @@ export function Budget({ b, date, edit }: Props) {
   const [kind, choose] = useState<Entry["kind"]>("expense"),
     [category, group] = useState<Entry["category"]>("food");
   const [status, state] = useState<Entry["status"]>("posted");
+  const [selected, select] = useState<string | null>(null);
   const [duplicate, allow] = useState(""),
     [bad, warn] = useState(false);
   const validDay = day.safeParse(payday).success;
@@ -36,6 +37,12 @@ export function Budget({ b, date, edit }: Props) {
     failed: en ? "Failed" : "Uğursuz",
   };
   const fmt = (n: number | null) => (n === null ? "—" : azn(n, en));
+  function updateEntry(id: string, patch: Partial<Entry>) {
+    edit({
+      entries: b.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+    });
+    select(null);
+  }
   function add() {
     const amount = money(value),
       reportedBonus = kind === "expense" && bonus ? money(bonus, true) : 0;
@@ -97,8 +104,8 @@ export function Budget({ b, date, edit }: Props) {
               numeric
               label={
                 (en
-                  ? ["Budget ₼", "Unpaid recurring costs ₼"]
-                  : ["Büdcə ₼", "Təkrarlanan xərc ehtiyatı ₼"])[i]
+                  ? ["Budget ₼", "Other unpaid costs ₼"]
+                  : ["Büdcə ₼", "Digər ödənməmiş xərclər ₼"])[i]
               }
               value={b[f]}
               set={(v) => {
@@ -122,6 +129,81 @@ export function Budget({ b, date, edit }: Props) {
             {en ? "Reported cashback" : "Özünün qeyd etdiyi keşbek"} ·{" "}
             {fmt(q.reportedBonus)}
           </T>
+        </P>
+        <P kind="panel">
+          <T kind="title">
+            {en ? "Monthly reserves" : "Aylıq ehtiyatlar"} · {fmt(q.recurring)}
+          </T>
+          <T kind="caption">
+            {en
+              ? "Select a posted expense in History to reserve it from next month. Link a matching expense each month so it counts once. Leave these costs out of other unpaid costs. No automatic payments."
+              : "Tarixçədən xərc seç. Növbəti aydan həmin məbləğ ayrılacaq. İki dəfə sayılmaması üçün hər ay uyğun xərci əlaqələndir. Digər öhdəliklərə bu məbləği yazma. Avtomatik ödəniş yoxdur."}
+          </T>
+          {q.repeats.map(({ source, due, linked }) => {
+            const open = selected === source.id;
+            const matches = open
+              ? b.entries.filter(
+                  (e) =>
+                    e.date.startsWith(q.month) &&
+                    e.date <= date &&
+                    e.status === "posted" &&
+                    e.kind === "expense" &&
+                    e.category === source.category &&
+                    e.amount === source.amount &&
+                    !e.covers &&
+                    !e.repeatMonthly,
+                )
+              : [];
+            return (
+              <P kind="stack" key={source.id}>
+                <T>
+                  {due} · {label[source.category]} · {fmt(source.amount)}
+                </T>
+                <P kind="row">
+                  {linked ? (
+                    <A
+                      label={
+                        en ? "Recorded · Unlink" : "Qeydə alınıb · Əlaqəni sil"
+                      }
+                      press={() => updateEntry(linked, { covers: undefined })}
+                    />
+                  ) : (
+                    <A
+                      active={open}
+                      label={en ? "Link expense" : "Xərci əlaqələndir"}
+                      press={() => select(open ? null : source.id)}
+                    />
+                  )}
+                  <A
+                    label={en ? "Stop reserving" : "Ehtiyatı dayandır"}
+                    press={() => {
+                      select(null);
+                      edit({ entries: stopRepeat(b.entries, source.id) });
+                    }}
+                  />
+                </P>
+                {open && !matches.length && (
+                  <T kind="caption">
+                    {en
+                      ? "First record this amount and category as a posted expense this month."
+                      : "Əvvəlcə bu ay üçün eyni məbləğ və kateqoriya ilə xərc qeydə al."}
+                  </T>
+                )}
+                {matches.map((e) => (
+                  <A
+                    key={e.id}
+                    label={
+                      (en ? "Link " : "Əlaqələndir ") +
+                      e.date +
+                      " · " +
+                      fmt(e.amount)
+                    }
+                    press={() => updateEntry(e.id, { covers: source.id })}
+                  />
+                ))}
+              </P>
+            );
+          })}
         </P>
         <P kind="panel">
           <T kind="title">{en ? "Insights" : "Təhlil"}</T>
@@ -251,11 +333,36 @@ export function Budget({ b, date, edit }: Props) {
                 {e.date} · {label[e.category]} · {label[e.kind]} ·{" "}
                 {fmt(e.amount)} · {label[e.status]}
               </T>
+              {e.kind === "expense" && e.status === "posted" && !e.covers && (
+                <A
+                  active={e.repeatMonthly === true}
+                  label={
+                    e.repeatMonthly
+                      ? en
+                        ? "Monthly · Stop"
+                        : "Aylıq · Dayandır"
+                      : en
+                        ? "Reserve monthly"
+                        : "Hər ay ayır"
+                  }
+                  press={() => {
+                    if (e.repeatMonthly) {
+                      select(null);
+                      edit({ entries: stopRepeat(b.entries, e.id) });
+                    } else updateEntry(e.id, { repeatMonthly: true });
+                  }}
+                />
+              )}
               <A
                 label={en ? "Remove" : "Sil"}
-                press={() =>
-                  edit({ entries: b.entries.filter((v) => v.id !== e.id) })
-                }
+                press={() => {
+                  select(null);
+                  edit({
+                    entries: stopRepeat(b.entries, e.id).filter(
+                      (v) => v.id !== e.id,
+                    ),
+                  });
+                }}
               />
             </P>
           ))}

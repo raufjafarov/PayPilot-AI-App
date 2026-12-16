@@ -67,3 +67,70 @@ test("small secret store chunks round trip and are cleared", async () => {
   await safe.removeItem("session");
   assert.equal(data.size, 0);
 });
+
+for (const phase of ["write", "switch", "cleanup", "delete"] as const)
+  test(
+    "native restart recovers interrupted " + phase + " without orphan chunks",
+    async () => {
+      const { data, v } = storage();
+      const key = "book";
+      const original = "a".repeat(1200);
+      const replacement = "b".repeat(2100);
+      // Existing installations only have a slot pointer and the value chunks.
+      data.set(key, "a:3");
+      for (let i = 0; i < 3; i++)
+        data.set(key + ".a" + i, original.slice(i * 450, i * 450 + 450));
+      const interrupted = chunked({
+        ...v,
+        setItem: async (k, s) => {
+          if (
+            (phase === "write" && k === "book.b2") ||
+            (phase === "switch" && k === key)
+          )
+            throw Error("interrupted");
+          await v.setItem(k, s);
+        },
+        removeItem: async (k) => {
+          if (k === "book.a1") throw Error("interrupted");
+          await v.removeItem(k);
+        },
+      });
+      await assert.rejects(
+        phase === "delete"
+          ? interrupted.removeItem(key)
+          : interrupted.setItem(key, replacement),
+        /interrupted/,
+      );
+      const restarted = chunked(v);
+      assert.equal(
+        await restarted.getItem(key),
+        phase === "delete"
+          ? null
+          : phase === "cleanup"
+            ? replacement
+            : original,
+      );
+      await restarted.setItem(key, "short");
+      await restarted.removeItem(key);
+      assert.equal(data.size, 0);
+    },
+  );
+
+test("native reads and writes are ordered by key even after a failed write", async () => {
+  const { data, v } = storage();
+  const safe = chunked(v);
+  const results = await Promise.all([
+    safe.setItem("s", "first"),
+    safe.getItem("s"),
+    assert.rejects(safe.setItem("s", "a".repeat(900001)), /TOO_LARGE/),
+    safe.setItem("s", "second"),
+    safe.getItem("s"),
+    safe.removeItem("s"),
+    safe.getItem("s"),
+  ]);
+  assert.deepEqual(
+    [results[1], results[4], results[6]],
+    ["first", "second", null],
+  );
+  assert.equal(data.size, 0);
+});

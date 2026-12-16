@@ -82,6 +82,25 @@ test("Real HTTP intent requests with an isolated signed identity", async () => {
       } else
         assert.deepEqual(data, { error: status === 401 ? "AUTH" : "INPUT" });
     }
+    const foreign = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + valid,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ...payload, text: "Bravo 20RUB ABB olmadan" }),
+    });
+    const { result } = await foreign.json();
+    assert.equal(foreign.status, 200);
+    assert.equal(result.currency, "OTHER");
+    assert.equal(result.exclude_bank, "ABB");
+    assert.equal(result.needs_clarification, true);
+    assert.equal(result.execute_payment, false);
+    console.log(
+      "POST /v1/intent currency and exclusion",
+      foreign.status,
+      "clarification required",
+    );
   } finally {
     api.close();
   }

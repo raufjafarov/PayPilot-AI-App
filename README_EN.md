@@ -15,6 +15,8 @@ Open [the local app](http://127.0.0.1:4173), select **EN**, then **Try example**
 
 Exit the example to choose actual card products. Select the usual card, merchant and channel. Enter only confirmed cash rates, fees and remaining caps. Update them manually after spending. The [directory](docs/RULES.md) identifies products and merchants. It contains no published commercial rates. Use **Budget** for manual entries, commitments, spending trends and payday estimates. **Settings** exports local JSON, imports a current-month backup by replacement or deletes the current local profile.
 
+For fixed expenses choose **Reserve monthly** in History. Starting next month the amount reduces your available budget. After recording the expense, use **Link expense** to match its amount and category and release the reserve. Do not include the same expense in other unpaid costs. Stopping a reserve keeps the recorded history. No entry or transfer is created automatically.
+
 See [mobile notes](frontend/README.md), [database and gateway](backend/README.md), [security](SECURITY.md) and [changes](CHANGELOG.md).
 
 ## Original hackathon team

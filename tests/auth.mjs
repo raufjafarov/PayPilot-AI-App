@@ -1,16 +1,18 @@
 const canary = crypto.randomUUID();
+const sessionMarker = crypto.randomUUID();
 import { chromium } from "playwright";
 import { strict as assert } from "node:assert";
 import { serve } from "../scripts/serve.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { publicConfig } from "../scripts/env.mjs";
+import { parse } from "../shared/intent.ts";
 const mock = "https://fixture." + "supabase.co";
 const env = {
   ...process.env,
   EXPO_PUBLIC_SUPABASE_URL: mock,
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "test",
-  EXPO_PUBLIC_API_BASE_URL: "",
+  EXPO_PUBLIC_API_BASE_URL: "https://api.example.invalid",
   GEMINI_API_KEY: canary,
   EXPO_PUBLIC_UNLISTED: canary,
 };
@@ -28,14 +30,25 @@ try {
   const url = "http://127.0.0.1:" + app.address().port;
   let logouts = 0,
     expired = false;
+  let questions = 0;
   await page.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(url + "/")) return route.continue();
+    if (u === env.EXPO_PUBLIC_API_BASE_URL + "/v1/intent") {
+      questions++;
+      assert.equal(
+        route.request().headers().authorization,
+        "Bearer " + sessionMarker,
+      );
+      const payload = route.request().postDataJSON();
+      assert.deepEqual(payload, { text: "Bravo 15 USD", consent: true });
+      return route.fulfill({ json: { result: parse(payload.text) } });
+    }
     if (u.startsWith(mock + "/auth/v1/token?grant_type=password"))
       return route.fulfill({
         json: {
-          access_token: "synthetic",
-          refresh_token: "fake",
+          access_token: sessionMarker,
+          refresh_token: crypto.randomUUID(),
           expires_in: expired ? 2 : 3600,
           token_type: "bearer",
           user: { id: "fixture", aud: "authenticated" },
@@ -65,6 +78,14 @@ try {
     await page.getByRole("button", { name: "ABB Tam Visa" }).count(),
     1,
   );
+  await click("Köməkçi");
+  await page.getByLabel("Sual").fill("Bravo 15 USD");
+  await see("Yalnız AZN");
+  assert.equal(questions, 0);
+  await click("Bu mətni bir dəfə göndər");
+  await see("Təklif · Bravo · —");
+  assert.equal(questions, 1);
+  assert.equal(await page.getByText("15,00 ₼", { exact: false }).count(), 0);
   await click("Ayarlar");
   await click("Çıxış");
   await see("Qonaq ·");

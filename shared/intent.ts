@@ -84,7 +84,7 @@ function numberWords(s: string) {
 function amount(s: string) {
   const cleaned = s.split(/\b(?:yox|deyil|cem[i]|total)\b/).at(-1)!;
   const t = numberWords(cleaned.replace(/[,.](?!\d)|[?!]/g, " ").trim());
-  if (/(?:^|\s)-\d|\d[a-z]\d|\d[oO]\b/.test(t)) return null;
+  if (/(?:^|\s)[−-]\s*\d|\d[a-z]\d|\d[oO]\b/.test(t)) return null;
   const values = [
     ...t.matchAll(
       /(?:^|\s)(\d+(?:[.,]\d+)?)(?:\s*(manat\w*|манат[а-я]*|azn|m|dollar\w*|usd|eur|avro|qepi\w*|rub\w*|tl|try|₼|\$|€))?(?=\s|$)/g,
@@ -128,15 +128,17 @@ export function parse(text: string): Intent {
   const n = skip ? null : amount(s);
 
   // Unknown currency codes must not silently become domestic purchases.
-  const tokens = s.match(/\b[a-z]{3,4}\b/g) ?? [];
+  // A digit and a Latin letter share a regex word boundary class (20RUB).
+  const units = s.replace(/(\d)(?=[a-z])/g, "$1 ");
+  const tokens = units.match(/\b[a-z]{3,4}\b/g) ?? [];
   const foreign =
     tokens.some((t) => foreignCodes.has(t.toUpperCase())) ||
     /руб|лир|\btl\b|\blari\b|\blira\b|\bfunt\b|\bfrank\b|\byen\b|\byuan\b|[£¥₽₺₹₾₿]/.test(
-      s,
+      units,
     );
   const usd = /dollar|usd\b|\$/.test(s),
     eur = /avro|eur\b|euro|€/.test(s);
-  const domestic = /manat|манат|\bazn\b|₼/.test(s);
+  const domestic = /manat|манат|\bazn\b|₼/.test(units);
   const currency = !n
     ? null
     : foreign || Number(usd) + Number(eur) + Number(domestic) > 1
@@ -147,10 +149,14 @@ export function parse(text: string): Intent {
           ? "EUR"
           : "AZN";
   const merchant = skip ? null : identify(s);
-  const neg = /basqa|olmasin|istisna|xaric|istemirem|except|кроме/.test(s);
-  const banks = (
-    ["ABB", "Leobank", "Unibank", "Birbank", "Kapital"] as const
-  ).filter((b) => new RegExp("\\b" + fold(b) + "(?:dan|den)?\\b").test(s));
+  const names = ["ABB", "Leobank", "Unibank", "Birbank", "Kapital"] as const;
+  const neg =
+    /basqa|olmasin|olmadan|istisna|xaric|istemirem|except|excluding|without|кроме|\bcix(?:art)?\b/.test(
+      s,
+    ) || names.some((b) => new RegExp("\\b" + fold(b) + "-?siz\\b").test(s));
+  const banks = names.filter((b) =>
+    new RegExp("\\b" + fold(b) + "(?:dan|den|siz|ni|i)?\\b").test(s),
+  );
   const pos = /\bpos\b|kassa/.test(s),
     online = /onlayn|online|sayt/.test(s);
   return intent.parse({

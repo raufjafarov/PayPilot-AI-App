@@ -94,7 +94,7 @@ export function Assistant({
                 <T>
                   {en ? "Suggestion" : "Təklif"} · {remote.data.merchant ?? "—"}{" "}
                   ·{" "}
-                  {remote.data.amount_minor
+                  {remote.data.amount_minor && remote.data.currency === "AZN"
                     ? azn(remote.data.amount_minor, en)
                     : "—"}
                 </T>
@@ -120,7 +120,7 @@ export function Assistant({
             <>
               <T kind="title">
                 {v.merchant ?? "—"} ·{" "}
-                {v.amount_minor
+                {v.amount_minor && v.currency !== "OTHER"
                   ? azn(v.amount_minor, en).replace("₼", v.currency ?? "")
                   : "—"}
               </T>
@@ -131,9 +131,13 @@ export function Assistant({
               )}
               {v.needs_clarification ? (
                 <T>
-                  {en
-                    ? "Specify one merchant and one AZN amount."
-                    : "Bir mağaza və AZN ilə bir məbləğ göstər."}
+                  {v.currency && v.currency !== "AZN"
+                    ? en
+                      ? "Only AZN is supported. No currency conversion."
+                      : "Yalnız AZN dəstəklənir. Valyuta çevrilmir."
+                    : en
+                      ? "Check the merchant, AZN amount, channel and bank exclusion."
+                      : "Mağazanı, AZN məbləğini, kanalı və bank istisnasını yoxla."}
                 </T>
               ) : (
                 <A

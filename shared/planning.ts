@@ -1,20 +1,62 @@
 import { z } from "zod";
 import { day, minor } from "./finance.ts";
 export const groups = ["food", "transport", "home", "other"] as const;
-export const entry = z.strictObject({
-  id: z.string().regex(/^[\w-]{1,64}$/),
-  date: day,
-  kind: z.enum(["expense", "income", "refund"]),
-  amount: minor.positive(),
-  category: z.enum(groups),
-  status: z.enum(["posted", "pending", "failed"]),
-  reportedBonus: minor.default(0),
-});
+const entryId = z.string().regex(/^[\w-]{1,64}$/);
+export const entry = z
+  .strictObject({
+    id: entryId,
+    date: day,
+    kind: z.enum(["expense", "income", "refund"]),
+    amount: minor.positive(),
+    category: z.enum(groups),
+    status: z.enum(["posted", "pending", "failed"]),
+    reportedBonus: minor.default(0),
+    repeatMonthly: z.literal(true).optional(),
+    covers: entryId.optional(),
+  })
+  .refine(
+    (e) =>
+      e.reportedBonus <= e.amount &&
+      (e.kind === "expense" || !e.reportedBonus) &&
+      (!(e.repeatMonthly || e.covers) ||
+        (e.kind === "expense" &&
+          e.status === "posted" &&
+          !(e.repeatMonthly && e.covers))),
+  );
 export type Entry = z.infer<typeof entry>;
 export const history = z
   .array(entry)
   .max(2000)
-  .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length);
+  .refine((rows) => {
+    const byId = new Map(rows.map((e) => [e.id, e]));
+    if (byId.size !== rows.length) return false;
+    const covered = new Set<string>();
+    for (const e of rows) {
+      if (!e.covers) continue;
+      const source = byId.get(e.covers);
+      const month = e.date.slice(0, 7);
+      const key = month + ":" + e.covers;
+      if (
+        !source?.repeatMonthly ||
+        source.date.slice(0, 7) >= month ||
+        source.amount !== e.amount ||
+        source.category !== e.category ||
+        covered.has(key)
+      )
+        return false;
+      covered.add(key);
+    }
+    return true;
+  });
+
+// Stopping a reserve must not delete any posted expenses.
+export function stopRepeat(entries: Entry[], id: string) {
+  return entries.map((e) => {
+    if (e.id === id) return { ...e, repeatMonthly: undefined };
+    if (e.covers === id) return { ...e, covers: undefined };
+    return e;
+  });
+}
 function previous(month: string, n: number) {
   const d = new Date(month + "-01T00:00:00Z");
   d.setUTCMonth(d.getUTCMonth() - n);
@@ -55,13 +97,37 @@ export function plan(
     }
   }
   const spent = totals.get(month) ?? 0;
-  const left = budget === null ? null : budget - spent - reserved;
+  const end = previous(month, -1) + "-01";
+  const lastDay = new Date(Date.parse(end) - 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const current = rows.filter((e) => e.date.startsWith(month));
+  const covered = new Map(
+    current.filter((e) => e.covers).map((e) => [e.covers, e.id]),
+  );
+  // Reserve from the next month only. A matching expense needs an explicit
+  // link because two purchases of the same amount may be unrelated.
+  const repeats = rows
+    .filter((e) => e.repeatMonthly && e.date.slice(0, 7) < month)
+    .map((e) => {
+      const target = month + e.date.slice(7);
+      return {
+        source: e,
+        due: target > lastDay ? lastDay : target,
+        linked: covered.get(e.id),
+      };
+    })
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const recurring = repeats.reduce(
+    (sum, r) => sum + (r.linked ? 0 : r.source.amount),
+    0,
+  );
+  const left = budget === null ? null : budget - spent - reserved - recurring;
   const days =
     payday && payday > today
       ? (Date.parse(payday) - Date.parse(today)) / 86400000
       : 0;
   // The monthly budget cannot justify an estimate beyond its coverage.
-  const end = previous(month, -1) + "-01";
   const daily =
     left !== null && days && payday! <= end
       ? Math.max(0, Math.floor(left / days))
@@ -85,6 +151,8 @@ export function plan(
     month,
     income,
     spent,
+    repeats,
+    recurring,
     left,
     daily,
     byGroup,

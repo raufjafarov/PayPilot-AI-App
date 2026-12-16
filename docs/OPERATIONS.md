@@ -52,7 +52,7 @@ MCP is optional for development only. See [Codex MCP](https://developers.openai.
 
 ## Evaluation
 
-The deterministic parser matched 40/40 provided synthetic commands and all eight fields on those same 40 cases. Run npm run eval for per-field denominators and failed IDs. This is a development set. Separate tests include spelling, Russian, casing, rejected payment commands, invalid amounts and exclusions. No speech or commercial model quality was measured. The provider tests mock transport boundaries. For a later authorized benchmark, validate costs first. The command below sends **all 40 synthetic texts** to the selected runtime. Never use personal data.
+The deterministic parser matched 40/40 provided synthetic commands and all eight fields on those same 40 cases. Run npm run eval for per-field denominators and failed IDs. This is a development set. Separate tests include spelling, Russian, casing, rejected payment commands, negative amounts, attached currency codes and exclusions. No speech or commercial model quality was measured. The provider tests mock transport boundaries. For a later authorized benchmark, validate costs first. The command below sends **all 40 synthetic texts** to the selected runtime. Never use personal data.
 
 ```sh
 node --env-file=.env scripts/benchmark.ts --send-synthetic

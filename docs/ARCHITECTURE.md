@@ -8,6 +8,8 @@ The browser and Expo views share a single Zustand tab store, React component sta
 
 Only posted dated entries affect net spending. Expenses are positive, explicit refunds negative. A self-reported bonus is separate from all predictions and partner records. Pending and failed entries remain visible. The payday estimate divides unallocated monthly budget after net expenses and outstanding commitments by calendar days until payday, floored at zero. Future income never increases it. A date past the next month boundary has no estimate. Category suggestions rank positive recorded net spending under a user-selected slot count. This heuristic assumes equal value per unit of spend. It does not optimize actual bank offers.
 
+Each posted expense can reserve a fixed amount every month starting the following month. The due day is capped at the last day of shorter months. Unpaid reserves reduce available funds throughout the month. They never affect historical spending or trigger a payment. A posted expense can cover one reserve of the same amount and category after explicit confirmation. Validation rejects duplicate links in a month. Removing the linked expense restores the reserve. Stopping a reserve clears its links and preserves spending. These optional fields require no conversion of existing books. For variable amounts use the manual unpaid total instead.
+
 The current-month estimate is the median of the previous three consecutive months with recorded spending or refunds. A missing month is unknown. Backtesting recomputes each complete target using only earlier calendar months and reports rounded mean absolute error and sample size. Incomplete records and late edits can skew estimates. No point-in-time bank feed exists.
 
 ## Boundaries
