@@ -45,6 +45,11 @@ for (const [i, k] of [
   "doxsan",
 ].entries())
   words.set(k, (i + 1) * 10);
+const foreignCodes = new Set(
+  "AED AFN ALL AMD ANG AOA ARS AUD AWG BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX UYU UZS VES VND VUV WST XAF XCD XCG XDR XOF XPF XSU YER ZAR ZMW ZWG ZWL BTC ETH USDT".split(
+    " ",
+  ),
+);
 function numberWords(s: string) {
   let sum = 0,
     part = 0,
@@ -121,14 +126,25 @@ export function parse(text: string): Intent {
         : "compare_cards";
   const skip = cancel || kind === "plan_categories";
   const n = skip ? null : amount(s);
+
+  // Unknown currency codes must not silently become domestic purchases.
+  const tokens = s.match(/\b[a-z]{3,4}\b/g) ?? [];
+  const foreign =
+    tokens.some((t) => foreignCodes.has(t.toUpperCase())) ||
+    /руб|лир|\btl\b|\blari\b|\blira\b|\bfunt\b|\bfrank\b|\byen\b|\byuan\b|[£¥₽₺₹₾₿]/.test(
+      s,
+    );
+  const usd = /dollar|usd\b|\$/.test(s),
+    eur = /avro|eur\b|euro|€/.test(s);
+  const domestic = /manat|манат|\bazn\b|₼/.test(s);
   const currency = !n
     ? null
-    : /dollar|\busd\b|\$/.test(s)
-      ? "USD"
-      : /avro|eur|€/.test(s)
-        ? "EUR"
-        : /rub|лир|руб|\btl\b|\btry\b|gbp|\blari\b|\bgel\b|£/.test(s)
-          ? "OTHER"
+    : foreign || Number(usd) + Number(eur) + Number(domestic) > 1
+      ? "OTHER"
+      : usd
+        ? "USD"
+        : eur
+          ? "EUR"
           : "AZN";
   const merchant = skip ? null : identify(s);
   const neg = /basqa|olmasin|istisna|xaric|istemirem|except|кроме/.test(s);

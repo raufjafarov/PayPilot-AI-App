@@ -255,3 +255,25 @@ test("negation and no transfers", () => {
   assert.equal(parse("100 AZN köçür").intent, "payment_out_of_scope");
   assert.equal(parse("Unibank olmasın Bravo 50").exclude_bank, "Unibank");
 });
+
+test("currency codes, symbols and mixed currencies require clarification", () => {
+  for (const unit of [
+    "CHF",
+    "CAD",
+    "GBP",
+    "GEL",
+    "JPY",
+    "TRY",
+    "USDT",
+    "₺",
+    "USD",
+    "EUR",
+    "AZN USD",
+  ]) {
+    const x = parse("Araz 20 " + unit);
+    assert.equal(x.needs_clarification, true, unit);
+    assert.notEqual(x.currency, "AZN", unit);
+  }
+  assert.equal(parse("Bravo 20AZN").currency, "AZN");
+  assert.equal(parse("Bravo 20USD").currency, "USD");
+});

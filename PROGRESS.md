@@ -8,7 +8,7 @@
 | 4. Language and API | 40/40 synthetic commands across eight fields. Mocked four adapters, auth denial, limits and invalid output. Live provider quality and voice untested. |
 | 5. Data | Fresh and partial legacy PGlite tests passed with auth stubs. No remote migrations. Supabase connector metadata and docs calls verified. No confirmed scoped development target or local Docker stack. |
 | 6. Client | Browser guest mode, restart, offline interactions, account separation, mocked login, logout, session expiry and private canary verified. Native Expo shell implemented but unverified. |
-| 7. Verification | 175 automated tests plus separate fixture evaluation. Strict web/shared/server typecheck, ESLint, bundle and Chromium at 390 dark and 1250 light. CI is verification-only. |
+| 7. Verification | 176 automated tests plus separate fixture evaluation. Strict web/shared/server typecheck, ESLint, bundle and Chromium at 390 dark and 1250 light. CI is verification-only. |
 | 8. Blocked and deferred | Registry unavailable for npm audit, full Expo install and Doctor. SDK upgrade, device builds, widgets, notifications and recording require a validated native toolchain. No bank integration, automatic cloud sync or customer data tests. |
 | 9. Release | Development branch only. Confirm remote SHA and checks separately. Next priority is a reviewed two-card rule pair and native compatibility run. |
 
