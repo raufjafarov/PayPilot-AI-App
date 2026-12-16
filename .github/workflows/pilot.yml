@@ -47,6 +47,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Resolve the two Expo patch versions for lockfile review
+        working-directory: frontend
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact expo@58.1.4 expo-notifications@58.1.12
+          git diff --no-color -- package.json package-lock.json
       - run: npm ci --prefix frontend
       - name: Check the fingerprint dependency with the actual project
         working-directory: frontend
