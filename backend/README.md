@@ -1,77 +1,23 @@
-# CardAssistant Backend
+# Database and optional intent API
 
-This folder contains all backend-related code for the CardAssistant application.
+No hosted services are required by the guest application. Run from the root with Node 24.12+.
 
-## Structure
-
-```
-backend/
-└── supabase/
-    ├── migrations/
-    │   └── 001_initial_schema.sql    # Database tables, RLS, and triggers
-    └── functions/
-        └── ai-chat/
-            └── index.ts              # Gemini AI Edge Function
+```sh
+npm ci
+node --test tests/database.test.ts tests/gateway.test.ts
+npm run api
 ```
 
-## Setup
+The loopback API accepts POST /v1/intent with a bearer access token, application/json and a strict object with text (1–500 characters) and consent set to true. The server validates identity through Supabase Auth getUser. Empty configuration fails closed. The browser origin is restricted to http://127.0.0.1:4173. Body size is capped at 4 KiB. One process allows 120 calls per minute overall and ten per authenticated user. Authentication and model requests have separate deadlines. There is no application retry, prompt logging, file upload or payment endpoint. Status codes include 400 INPUT, 401 AUTH, 403 ORIGIN, 413 SIZE, 415 TYPE, 429 LIMIT and 503 UNAVAILABLE.
 
-1. Create a new Supabase project at [supabase.com](https://supabase.com)
-2. Go to **SQL Editor** and run the migration file:
-   - `migrations/001_initial_schema.sql`
-3. Copy your project URL and anon key to `frontend/.env`
-4. Set `GEMINI_API_KEY` in Supabase Dashboard → Edge Functions → Secrets
+## SQL paths
 
-## Database Schema
+Only use a new disposable database. The test suite creates in-memory PostgreSQL instances with minimal auth.users, auth.uid() and role stubs. It proves actual grants and RLS behavior in PostgreSQL, not the Supabase network stack.
 
-| Table | Purpose |
-|-------|---------|
-| `profiles` | User profile data (auto-created on signup) |
-| `cards` | User bank cards with balances |
-| `transactions` | Payment history |
-| `messages` | Chat history for AI assistant |
+- **Clean bootstrap** applies [005](supabase/migrations/005_offline_pilot.sql) alone in an auth-enabled database. Do not replay all files. The legacy 003 assumes a bonuses table missing from 001.
+- **Upgrade rehearsal** restores a disposable copy with its existing migration ledger. Inspect roles, grants, views, column grants, RPC overloads, triggers, jobs and storage policies. For the known schema, apply 005 once in its transaction. The test reproduces failure of 003 after 001 then applies 005. Independently deployed variations require a reviewed delta. Do not automatically deploy this directory.
+- The old seed and combined script are isolated in legacy for history only. Never run them as setup. Archived records have no verified provenance. The new client keeps messages in memory, avoids the old enum and user_id mismatch, uses stable product IDs and never writes the legacy tables. A missing legacy bonuses table stays absent. New verified_benefits is owner-readable and has no app ingestion path. Legacy auto schedules and payment RPC access are revoked for app roles. Check external workers independently before any upgrade.
+- Manual rows use auth.uid() by default. Clients cannot choose or modify ownership. The UI currently stores entries locally. There is no automatic sync, public view, bucket, storage policy or remote seed. Review any pre-existing views and buckets separately.
+- For rollback, stop writes, restore a disposable pre-change backup and verify record counts and grants. Never restore client payment privileges as part of an application rollback. Production changes require a separate review.
 
-## RPC Functions
-
-- **`process_payment`**: Atomic payment processing (checks balance, deducts, logs transaction)
-
-## Edge Functions
-
-### `ai-chat`
-AI-powered chat endpoint using Google Gemini 2.5 Flash.
-
-**Endpoint:** `POST /functions/v1/ai-chat`
-
-**Request Body:**
-```json
-{
-  "text": "isiq pulu 20 man ode",
-  "audio": "base64_encoded_audio (optional)",
-  "mimeType": "audio/m4a (optional)"
-}
-```
-
-**Response (Payment):**
-```json
-{
-  "type": "payment_request",
-  "merchant": "Azerishiq",
-  "category": "Utilities",
-  "amount": 20.0,
-  "currency": "AZN",
-  "card_hint": "ABB",
-  "confirmation_text": "ABB kartı ilə Azərişıq üçün 20 AZN ödəyirəm?"
-}
-```
-
-**Response (Message):**
-```json
-{
-  "type": "message",
-  "text": "Nə qədər ödəmək istəyirsiniz?"
-}
-```
-
-## Security
-
-Row Level Security (RLS) is enabled on all tables. Users can only access their own data.
+The previous Edge Function was removed from source. Any already deployed function needs independent retirement. See [operations](../docs/OPERATIONS.md).

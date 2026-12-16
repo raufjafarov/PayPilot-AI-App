@@ -1,7 +1,15 @@
 # Offline pilot
 
-1. Verified GitHub default main at ae42ea73484e6891d040e9da393cbacafbaab8a5. Isolated matching local Git snapshot. No CI in baseline. Legacy npm ci blocked by an incomplete offline registry cache.
-2. Implemented comparison, planning, language parser, local review tool, gated API and isolated PostgreSQL bootstrap. Removed the legacy client and payment flow.
-3. Passed 175 offline tests, 40 independent fixture runs in the evaluation command, web typecheck, lint and Chromium interaction at two viewport sizes. See testing notes for precise scope.
-4. Pending documentation, repeat checks and GitHub verification. Native Expo install blocked by registry access. No verified hosted development database or Docker daemon.
-5. Run npm ci, npm test, npm run eval, npm run typecheck, npm run lint and npm run test:ui.
+| Stage | State and evidence |
+| --- | --- |
+| 1. Baseline | Verified main at ae42ea73484e6891d040e9da393cbacafbaab8a5. Isolated a matching Git snapshot. No deployment workflow in baseline. |
+| 2. Local comparison | Implemented and tested. Exact 80 AZN case, mutable caps, card exclusions, ties, stale and uncertain inputs. Six products, 30 search names, zero reviewed rates. Local publication and rollback tested in memory. |
+| 3. Budget and history | Implemented and tested. Manual ledger, reserve, payday, constrained category ranking, median, rolling errors, separate examples and validated backups. Automated recurring schedules deferred. |
+| 4. Language and API | 40/40 synthetic commands across eight fields. Mocked four adapters, auth denial, limits and invalid output. Live provider quality and voice untested. |
+| 5. Data | Fresh and partial legacy PGlite tests passed with auth stubs. No remote migrations. Supabase connector metadata and docs calls verified. No confirmed scoped development target or local Docker stack. |
+| 6. Client | Browser guest mode, restart, offline interactions, account separation, mocked login, logout, session expiry and private canary verified. Native Expo shell implemented but unverified. |
+| 7. Verification | 175 automated tests plus separate fixture evaluation. Strict web/shared/server typecheck, ESLint, bundle and Chromium at 390 dark and 1250 light. CI is verification-only. |
+| 8. Blocked and deferred | Registry unavailable for npm audit, full Expo install and Doctor. SDK upgrade, device builds, widgets, notifications and recording require a validated native toolchain. No bank integration, automatic cloud sync or customer data tests. |
+| 9. Release | Development branch only. Confirm remote SHA and checks separately. Next priority is a reviewed two-card rule pair and native compatibility run. |
+
+Run npm ci, npm test, npm run eval, npm run typecheck, npm run lint, npm run test:ui and node scripts/scan.mjs. See [operations](docs/OPERATIONS.md) for prerequisites and wider checks.

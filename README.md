@@ -1,91 +1,29 @@
-# PayPilot 
+# PayPilot
 
-> **Hakaton Layihəsi (Hackathon Project)**: Bu layihə xüsusi olaraq bir Hakaton çərçivəsində **MVP (Minimum İşlək Məhsul)** kimi qısa müddət ərzində hazırlanmışdır. Dərhal istifadəyə yararlı olacaq real texnoloji həll yollarının konseptual nümayişidir.
+[English](README_EN.md) · [Quraşdırma](docs/OPERATIONS.md) · [Təhlükəsizlik](SECURITY.md)
 
-**PayPilot** (və ya *CardAssistant*), xüsusilə Azərbaycan bazarı üçün dizayn edilmiş, qabaqcıl süni intellekt (AI) dəstəkli mobil bankçılıq və şəxsi maliyyə köməkçisi tətbiqidir. React Native (Expo) və Supabase texnologiyaları əsasında qurulan tətbiq, təbii dildə verilən səsli və yazılı əmrləri anlayaraq (Google Gemini 3.5 Flash vasitəsilə) istifadəçiyə ən sərfəli ödəniş yollarını (məsələn, ən yüksək cashback verən bankı) təşviq edir.
+Bir neçə kartı olan istifadəçilər üçün Azərbaycan və ingilis dillərində oflayn pilot. Alışdan əvvəl keşbeki qalan limit və komissiya ilə müqayisə et. Xərcləri, gəlirləri və geri ödənişləri özün qeyd et. Bank hesabına giriş və pul köçürməsi yoxdur.
 
----
+## Açarsız işə sal
 
-## Komanda və Yaradıcılar (Contributors)
-* **Rauf Jafarov** (*Mobile Development & AI Engineering*) - Multiplatform React Native (Expo) mobil tətbiqinin kodlanması,Gemini 3.5  modelinin Edge Functions ilə inteqrasiyası, səsli/yazılı əmrləri analiz edən xüsusi AI "System Prompt"unun (cashback tövsiyələri daxil) tərtibi və biznes modelinin formalaşdırılması.
-* **Sanan Hajiyev** (*Backend & Database Engineering*) - Supabase (PostgreSQL) məlumat bazasının arxitekturası, RLS (Row Level Security) təhlükəsizliyi və SQL RPC (process_payment) vasitəsilə atomik tranzaksiya məntiqinin yazılması.
-* **Omar Musazada** (Mobile & Testing*) - Mobil appin Ios mühitinə inteqrasiyası,Testlənmə prossesinin aparılması.
-* **Farrukh Mammadli** (*Designer & Data Analyst*) -Ümumi dizayn konsepti,təqdimata hazırlanması və analitika prosseslərinin aparılması ilə istifadəçi məsləhətlərinin formalaşdırılmasını təmin etmək.
-* **Ibrahim Mammadov** (*Idea Manager*) - Layihənin mərhələli inkişaf (Agile), Arxitekturanın qurulması və ideyaın formalaşdırılması.
+Node.js 24.12+ ilə PowerShell və ya POSIX terminalında repo qovluğundan işlə.
 
----
-
-## Əsas Funksiyalar və İnterfeys
-
-### Süni İntellekt Köməkçisi (AI Assistant)
-
-**AI Assistant** ekranı tətbiqin ən əsas moduludur. Siz sadəcə *"Bakcell-ə 15 manat vur"* və ya *"CinemaPlus üçün bilet al"* deyərək səsli/yazılı əmr verirsiniz. Köməkçi arxa planda Azərbaycan banklarının kampaniyalarını xatırlayaraq (məs: Kapital Bank ilə filmlərə 10% cashback var), sizə ən gəlirli kartı təklif edir. Təsdiqinizlə ödəniş anında reallaşır və uöurla başa çatdığını ekranda yuxarıdakı kimi göstərir.
-
-### Rəqəmsal Cüzdan (My Wallet)
-
-Bütün virtual və fiziki bank kartlarınızı tək səhifədən idarə edin! Bu ekranda (My Wallet) kartlarınız nömrələri, balansları və bəzəkli dizaynları ilə siyahılanır. Məsələn: ABB, Kapital Bank, Leobank kimi fərqli kartlarınızı əlavə edib, onları "Favorit" seçə və aktiv qalıq balansı anında vizual olaraq izləyə bilərsiniz.
-
-### Xərclərin İdarəedilməsi və Təhlil (Insights)
-
-**Insights** paneli yalnız xərclərinizi yox, eləcə də qazandıqlarınızı göstərən müasir görünüşlü bir qrafik ekranıdır. Həftəlik və aylıq xərcləmələr sütunlarla vizuallaşdırılır, hansı günlər daha çox xərc çəkdiyiniz aşkar olunur. Eləcə də "Bonuses & Offers" hissəsində Bravo, Wolt kimi yerlərdə düzgün kart seçdiyiniz üçün nə qədər qənaət etdiyiniz (Cashback/Bonuslar) konkret rəqəmlərlə nümayiş etdirilir.
-
-### Təhlükəsiz Ödəniş və Təsdiqləmə (Secure Payments / OTP)
-
-Ödənişin son addımında pullarınızın tam təhlükəsizliyi üçun qorunan **OTP ekranı** qarşınıza çıxır. "Verified by Visa" və Mərkəzi Bankın təhlükəsizlik qaydalarına bənzər şəkildə formalaşdırılmış interfeys ilə sizə gələn 4 rəqəmli kodu daxil edərək pulunuzun başqa mənbələrə getmə riskini sıfıra endirirsiniz. Bütün maliyyə əməliyyatları **Supabase RPC** vasitəsilə atomik formada saxlanılır.
-
----
-
-## Texnologiya Steki (Tech Stack)
-
-| Səviyyə | Texnologiya | Özəllik / Məqsəd |
-|---------|-------------|------------------|
-| **Frontend** | React Native, Expo, TypeScript | Çarpaz platforma (iOS/Android), mürəkkəb animasiyalar |
-| **Backend** | Supabase (PostgreSQL) | Məlumat bazası, Auth, SQL Row Level Security (RLS) |
-| **Süni İntellekt** | Deno (Edge Functions) + Gemini 2.5 Flash | Mürəkkəb dil təhlili, səsli mesajların və arxa fon ssenarilərinin emalı |
-| **Styling** | React Native StyleSheet / Lucide Icons | Premium, modern və dinamik interfeyslərin yaradılması |
-
-## Layihənin Strukturu
-
-```text
-PayPilot/
-├── assets/            # GitHub Təqdimatı üçün media faylları və şəkillər
-├── backend/           # Məlumat bazasının infrastrukturu
-│   └── supabase/
-│       ├── migrations/    # Baza cədvəlləri (cards, transactions) və backend funksiyaları
-│       └── functions/
-│           └── ai-chat/   # Gemini AI API - Edge Function skriptləri
-│
-├── frontend/          # Mobil tətbiqin (Expo) kod bazası
-│   ├── src/
-│   │   ├── components/    # Təkrar istifadə edilə bilən UI düymələri, kartlar və s.
-│   │   ├── screens/       # Tətbiqin əsas görünüşləri (Home, Chat, Wallet)
-│   │   ├── services/      # AI və Verilənlər bazası inteqrasiyaları
-│   │   └── context/       # Auth və Sistem state-lərinin idarəsi
-│   ├── App.tsx          
-│   └── package.json       
-│
-└── README.md          # Bu məlumatlandırma faylı
+```sh
+npm ci
+npm start
 ```
 
-## Quraşdırma və İşəsalma
+Brauzerdə [PayPilot-u aç](http://127.0.0.1:4173). İlk paket quraşdırmasından sonra oflayn işləyir. Lokal serveri bağlamaq üçün Ctrl+C bas. Mobil sınaq üçün [Expo qeydlərinə](frontend/README.md) bax.
 
-### 1. Backend-in Quraşdırılması (Supabase)
-1. [supabase.com](https://supabase.com) platformasında profil hesabınıza uyğun yeni layihə yaradın.
-2. **SQL Editor** bölməsinə keçin və layihədəki `backend/supabase/migrations/001_initial_schema.sql` skriptini icra edin.
-3. Supabase idarəetmə panelinizdən *URL* və *Anon Key* deyilən iki açarı köçürün və `frontend/.env` faylını yaradıb içinə yapışdırın.
-4. **Gemini AI** istifadəsi üçün isə: Supabase Dashboard ➔ Edge Functions ➔ Secrets bölməsinə daxil olub `GEMINI_API_KEY` adıyla yeni gizli açar əlavə edin.
+## İlk müqayisə
 
-### 2. Frontend-in Quraşdırılması (React Native / Expo)
-Aşağıdakı lokal əmrləri icra edərək layihəni ayağa qaldırın:
+1. **Nümunəyə bax** seç. 80 ₼ alışda A kartının 5% gəliri 0,50 ₼ limitlə məhdudlaşır. B kartında 2% ilə 1,60 ₼ alınır. A ilə fərq 1,10 ₼-dir.
+2. A kartının kateqoriya qalığını 4 ₼ et. A önə keçir. Xananı boş saxladıqda qalib göstərilmir.
+3. Nümunədən çıx. Mağazanı, məbləği, kanalı, kartları və adi kartını seç. Şəxsi tarif, komissiya və qalan limitləri bank tətbiqindən yoxlayaraq yaz. Yalnız aktiv və uyğun kateqoriyanı təsdiqlə. Hər alışdan sonra qalıqları özün yenilə.
+4. **Büdcə** bölməsində aylıq xərc büdcəsini, ödənilməmiş öhdəlikləri və maaş gününü göstər. Gəlir qeydi büdcəni avtomatik artırmır. **Ayarlar** bölməsində JSON ixracı, cari ayın nüsxəsinin idxalı və cihazdan silmə var.
 
-```bash
-cd frontend
-npm install
-npx expo start
-```
-*Qeyd: Daha dərin detallar üçün `frontend/README.md` və `backend/README.md` fayllarını oxuya bilərsiniz.*
+**Əhatə.** 3 bank, 6 məhsul adı, 30 mağaza və xidmət adı. Yayımlanmış kommersiya tarifi yoxdur. Fərdi hesablamalar istifadəçinin daxil etdiyi şərtlərə söykənir. Balı pul kimi sayma. Brauzer yaddaşı və ixrac şifrələnmir. Ortaq cihazda real məlumat saxlama. [Mənbələr](docs/RULES.md).
 
----
+## Komanda və tarixçə
 
-## 📄 Lisenziya (License)
-Bu layihə tamamilə açıq mənbəli (open-source) olaraq **MIT Lisenziyası** altında qorunur. Daha ətraflı məlumat üçün ana qovluqdakı [LICENSE](./LICENSE) faylına baxa bilərsiniz.
+2025-ci il hakaton prototipi. Rauf Jafarov — mobil tətbiq və AI, Sanan Hajiyev — backend və verilənlər bazası, Omar Musazada — iOS və test, Farrukh Mammadli — dizayn və analitika, Ibrahim Mammadov — ideya və layihənin təşkili. Köhnə təqdimat və ekran şəkilləri arxivdir. [MIT](LICENSE).
