@@ -21,6 +21,14 @@ npm start
 
 Visit [the local app](http://127.0.0.1:4173). No sign-in or configuration is needed. Stop with Ctrl+C. See [mobile](../frontend/README.md) and [backend](../backend/README.md). Never use a production database. The scanner checks tracked text snapshots since the original baseline with redacted pattern checks. Use full history. It excludes binary artwork and slides and cannot certify absence of all possible secrets.
 
+After a restart run npm start in one terminal and npm run api in another. The API is optional in guest mode. The following commands check both listeners. Expect HTTP 200 for the page and HTTP 401 for an unauthenticated request. On Windows use curl.exe in place of curl.
+
+~~~sh
+curl -sS -i http://127.0.0.1:4173/
+curl -sS -i -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:4174/v1/intent
+node --test tests/http.test.ts
+~~~
+
 ## Environment
 
 One optional ignored root .env. Do not copy it into a nested project. If absent, PowerShell users can run the first command and POSIX users the second.
@@ -52,7 +60,7 @@ node --env-file=.env scripts/benchmark.ts --send-synthetic
 
 ## Before a pilot
 
-1. Verify fresh native installation, upgrade Expo incrementally, run Doctor, advisory checks, Android and iOS exports and real-device accessibility tests. Verify the browser and native bundles separately for private values.
+1. Keep fresh installation, Doctor, advisory checks and both mobile exports green. Check SecureStore, notification permissions, reminder delivery and accessibility on real devices. Verify the browser and native bundles separately for private values.
 2. Complete source review and test the first two comparable cash products with known exclusions and cap semantics. Test actual checkout friction with consenting adults.
 3. Rehearse the database change on disposable Supabase. Review legacy functions, scheduled jobs and file grants. Confirm account deletion, retention, abuse controls, JWT expiry and trusted deployment origins.
 4. Roll back the catalog using its local command. For app regressions stop distribution and revert the affected change in a new commit after checking no old credential, payment flow or fake result is restored. Restore data only from a reviewed backup. No automatic deployment.

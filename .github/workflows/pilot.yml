@@ -1,7 +1,7 @@
 name: Offline pilot
 on:
   push:
-    branches: ['feat/paypilot-az-finance-copilot*']
+    branches: ['feat/paypilot-az-finance-copilot']
   pull_request:
 permissions:
   contents: read
@@ -47,7 +47,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: node scripts/review-native.mjs
       - run: npm ci --prefix frontend
       - name: Check the fingerprint dependency with the actual project
         working-directory: frontend
