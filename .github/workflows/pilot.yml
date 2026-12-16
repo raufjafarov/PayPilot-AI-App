@@ -17,6 +17,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Verify the pushed feature ref
+        if: github.event_name == 'push'
+        run: |
+          git ls-remote --exit-code https://github.com/raufjafarov/PayPilot-AI-App.git refs/heads/feat/paypilot-az-finance-copilot refs/heads/main | tee "$RUNNER_TEMP/refs"
+          grep -F "$GITHUB_SHA" "$RUNNER_TEMP/refs" | grep -F 'refs/heads/feat/paypilot-az-finance-copilot'
+          git log --oneline ae42ea73484e6891d040e9da393cbacafbaab8a5..HEAD
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -41,6 +47,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - run: node scripts/review-native.mjs
       - run: npm ci --prefix frontend
       - run: npm run typecheck --prefix frontend
       - run: npm run mobile -- export --platform android --output-dir dist/android
