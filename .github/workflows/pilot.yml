@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: npm ci
@@ -35,13 +35,12 @@ jobs:
       EXPO_NO_TELEMETRY: '1'
       PAYPILOT_TEST_MARKER: 'synthetic-ci-marker'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: node scripts/upgrade.mjs
       - run: npm ci --prefix frontend
       - run: npm run typecheck --prefix frontend
       - run: npm run mobile -- export --platform android --output-dir dist/android
@@ -53,3 +52,12 @@ jobs:
         run: |
           test -d frontend/dist/android && test -d frontend/dist/ios || exit 1
           if grep -aRql 'synthetic-ci-marker' frontend/dist; then exit 1; fi
+      - name: Inspect Expo package compatibility
+        if: success() || failure()
+        working-directory: frontend
+        run: npx --yes expo-doctor
+      - name: Check runtime dependencies
+        if: success() || failure()
+        run: |
+          npm audit --prefix frontend --omit=dev --audit-level=high
+          npm audit --omit=dev --audit-level=high

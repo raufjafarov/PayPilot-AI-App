@@ -17,11 +17,17 @@
       "zod": [
         "./node_modules/zod"
       ]
-    }
+    },
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "App.tsx",
     "src",
     "../shared"
+  ],
+  "exclude": [
+    "src/web.tsx"
   ]
 }
