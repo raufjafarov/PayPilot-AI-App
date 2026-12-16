@@ -49,6 +49,10 @@ jobs:
           node-version: '24'
       - run: node scripts/review-native.mjs
       - run: npm ci --prefix frontend
+      - name: Check the fingerprint dependency with the actual project
+        working-directory: frontend
+        run: |
+          node -e "require('@expo/fingerprint').createFingerprintAsync(process.cwd()).then(r=>{if(!r.hash)throw Error()})"
       - run: npm run typecheck --prefix frontend
       - run: npm run mobile -- export --platform android --output-dir dist/android
         if: success() || failure()

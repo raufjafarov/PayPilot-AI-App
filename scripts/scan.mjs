@@ -4,6 +4,8 @@ const git = (...args) =>
 const base = "ae42ea73484e6891d040e9da393cbacafbaab8a5";
 const secret =
   /-----BEGIN (?:\w+ )?PRIVATE KEY-----|(?:sb_secret_|sb_publishable_|gh[pousr]_|github_pat_|AIza|sk-[a-z]+-|gsk_|AKIA)[\w-]{14,}|eyJ[\w-]{16,}\.[\w-]+\.[\w-]+|https:\/\/[\w-]+\.supabase\.co\b|postgres(?:ql)?:\/\/[^/\s]+:[^/\s]+@|(?:api[_-]?key|password|access_token)\s*[:=]\s*["'][^"']{12,}["']/i;
+const literalDemoLogin =
+  /(?:demo|test)[^\s@]*@(?!example\.invalid\b)[\w.-]+\.[a-z]{2,}|(?:password|passcode)\s*[:=]\s*[^\s]*\d{4,}/i;
 const scanned = new Set();
 for (const ref of [
   "",
@@ -31,6 +33,7 @@ for (const ref of [
     const data = git("cat-file", "blob", sha);
     if (
       secret.test(data) ||
+      (/\.sql$/i.test(f) && literalDemoLogin.test(data) && !ref) ||
       (f === ".env.example" &&
         data
           .trim()

@@ -1,3 +1,4 @@
+import { Reminder } from "./Reminder";
 import React, { useEffect, useState } from "react";
 import { create } from "zustand";
 import {
@@ -248,6 +249,7 @@ function Workspace({
   );
 }
 function Settings({
+  date,
   b,
   edit,
   account,
@@ -388,6 +390,7 @@ function Settings({
           </T>
         )}
       </P>
+      <Reminder en={en} date={date} />
     </P>
   );
 }
