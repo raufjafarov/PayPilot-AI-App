@@ -17,6 +17,7 @@ const versions = JSON.parse(
     cwd: work,
   }),
 );
+manifest.overrides["@expo/fingerprint"].minimatch = "11.0.10";
 const deps = manifest.dependencies;
 deps.expo = packed.slice(5, -4);
 for (const name of [
