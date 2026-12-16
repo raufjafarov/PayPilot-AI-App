@@ -18,7 +18,7 @@ npm run mobile
 
 The launcher changes to the nested app, starts on localhost and passes a narrow OS and public variable allowlist. No nested dotenv loading or telemetry. Use a simulator or an explicitly configured local connection. Do not use a tunnel. Export is a JS bundle check only. Do not submit the app.
 
-The upgrade resolved SDK 55, 56, 57 and 58 sequentially in an isolated Linux runner. The committed native graph uses Expo 58.1.3, React Native 0.88.2, React 19.3 and TypeScript 6. CI checks the two platform exports and Expo package compatibility. Device behavior still requires independent testing. Follow the [Expo upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) for future migrations. No in-app recording. The text field accepts OS keyboard dictation under device settings. The app does not request microphone access. Use the comparison screen for quick checks. Home-screen widgets are deferred pending native device validation.
+The upgrade resolved SDK 55, 56, 57 and 58 sequentially in an isolated Linux runner. The committed native graph uses Expo 58.1.4, expo-notifications 58.1.12, React Native 0.88.2, React 19.3 and TypeScript 6. CI checks the two platform exports and Expo package compatibility. Device behavior still requires independent testing. Follow the [Expo upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) for future migrations. No in-app recording. The text field accepts OS keyboard dictation under device settings. The app does not request microphone access. Use the comparison screen for quick checks. Home-screen widgets are deferred pending native device validation.
 
 ## Device reminder
 
