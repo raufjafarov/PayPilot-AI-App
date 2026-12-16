@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -25,29 +25,18 @@
       },
       "package": "com.antigravity.paypilot",
       "permissions": [
-        "INTERNET",
-        "RECORD_AUDIO",
+        "INTERNET"
+      ],
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.CAMERA"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Allow PayPilot to access your microphone for voice commands."
-        }
-      ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "646191ac-4608-4fc5-b84a-e07d4a98b789"
-      }
-    },
-    "owner": "ronaldogoat7"
+      "expo-secure-store"
+    ]
   }
 }

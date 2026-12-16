@@ -1,0 +1,261 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f2f5fa;
+  --card: #fff;
+  --ink: #101f39;
+  --muted: #52647f;
+  --line: #dce4f1;
+  --blue: #144ecd;
+  --wash: #e6efff;
+  --hint: #925200;
+  --green: #00654e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --card: #141e32;
+    --ink: #f2f7ff;
+    --muted: #afc0d9;
+    --line: #2b3a53;
+    --blue: #a9c6ff;
+    --wash: #1b335e;
+    --hint: #ffce8b;
+    --green: #65f3c4;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.page,
+.column,
+.stack,
+.panel,
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 28px 90px;
+  gap: 22px;
+}
+.head,
+.brand,
+.nav,
+.bar,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.head {
+  justify-content: space-between;
+}
+.brand {
+  gap: 16px;
+}
+.logo,
+.big,
+.title {
+  font-weight: 750;
+  line-height: 1.19;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.logo {
+  color: var(--ink);
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo:before {
+  content: "";
+  height: 38px;
+  width: 38px;
+  background: url("./icon.png") center/cover;
+  border-radius: 12px;
+}
+.title {
+  font-size: 1.42rem;
+}
+.big {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+.label {
+  font-weight: 680;
+}
+.caption,
+label {
+  font-size: 0.88rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.warn {
+  color: var(--hint);
+  font-weight: 600;
+}
+.good {
+  color: var(--green);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.nav {
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.nav button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.stack {
+  gap: 4px;
+}
+.column {
+  gap: 18px;
+}
+.panel,
+.hero {
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: 24px;
+  background: var(--card);
+  box-shadow: 0 4px 16px #07183d05;
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 100% 0, #235eda 0, transparent 63%), #0e285a;
+  color: white;
+  border: 0;
+  padding: 27px;
+}
+.hero .good {
+  color: #74f6cc;
+}
+.hero .caption {
+  color: #c6dafe;
+}
+.hero > .label {
+  font-size: 0.77rem;
+  letter-spacing: 0.1em;
+  color: #bcdaff;
+}
+.hero .stack {
+  border-top: 1px solid #ffffff30;
+  padding-top: 12px;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--card);
+  min-height: 44px;
+}
+button {
+  padding: 9px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+button.active {
+  background: var(--wash);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+button.primary,
+.nav button.active {
+  background: #1854cd;
+  border-color: #1854cd;
+  color: white;
+}
+button:focus-visible,
+input:focus,
+textarea:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+label {
+  font-weight: 550;
+  flex: 1 1 40%;
+  min-width: min(100%, 128px);
+}
+input,
+textarea {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  padding: 12px 14px;
+  margin-top: 6px;
+  background: var(--bg);
+}
+input[inputmode="decimal"] {
+  font-size: 1.16rem;
+  font-weight: 650;
+}
+@media (max-width: 780px) {
+  .page {
+    padding: 18px 14px 68px;
+    gap: 14px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .panel,
+  .hero {
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .nav button {
+    padding: 9px 3px;
+  }
+  .head {
+    gap: 16px;
+  }
+  .column {
+    gap: 14px;
+  }
+  .brand {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bar {
+    width: 100%;
+  }
+  .bar button:last-child {
+    flex: 1;
+  }
+}

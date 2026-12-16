@@ -1,32 +1,14 @@
 {
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "target": "ESNext",
-    "module": "ESNext",
-    "lib": [
-      "ES2020"
-    ],
-    "jsx": "react-native",
-    "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": [
-        "src/*"
-      ]
-    },
+    "allowImportingTsExtensions": true,
     "noEmit": true,
-    "allowSyntheticDefaultImports": true
+    "resolveJsonModule": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "skipLibCheck": true
   },
-  "include": [
-    "src",
-    "App.tsx"
-  ],
-  "exclude": [
-    "node_modules",
-    "babel.config.js"
-  ],
-  "extends": "expo/tsconfig.base"
+  "include": ["App.tsx", "src", "../shared"]
 }
